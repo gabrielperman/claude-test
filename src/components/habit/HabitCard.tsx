@@ -1,5 +1,6 @@
 import { Archive, Edit2, Trash2, Flame } from "lucide-react";
 import { clsx } from "clsx";
+import { toast } from "sonner";
 import type { Habit } from "../../types/habit";
 import { useHabitStore } from "../../store/habitStore";
 import { useUIStore } from "../../store/uiStore";
@@ -13,7 +14,7 @@ interface HabitCardProps {
 
 export function HabitCard({ habit }: HabitCardProps) {
   const { categories } = useHabitStore();
-  const { openModal, showToast } = useUIStore();
+  const { openModal } = useUIStore();
   const { streaks } = useStatsStore();
   const { archiveHabit, deleteHabit } = useHabitStore();
 
@@ -23,18 +24,18 @@ export function HabitCard({ habit }: HabitCardProps) {
   const handleArchive = async () => {
     try {
       await archiveHabit(habit.id);
-      showToast("Habit archived");
+      toast.success("Habit archived");
     } catch {
-      showToast("Failed to archive habit");
+      toast.error("Failed to archive habit");
     }
   };
 
   const handleDelete = async () => {
     try {
       await deleteHabit(habit.id);
-      showToast("Habit deleted");
+      toast.success("Habit deleted");
     } catch {
-      showToast("Failed to delete habit");
+      toast.error("Failed to delete habit");
     }
   };
 

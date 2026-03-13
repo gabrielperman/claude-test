@@ -1,5 +1,15 @@
-import { Modal } from "./Modal";
-import { Button } from "./Button";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogAction,
+  AlertDialogCancel,
+} from "./alert-dialog";
+import { cn } from "../../lib/utils";
+import { buttonVariants } from "./Button";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -23,18 +33,22 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   return (
-    <Modal open={open} onClose={onCancel} title={title}>
-      <div className="px-5 py-4 space-y-4">
-        <p className="text-sm text-gray-600 dark:text-gray-400">{message}</p>
-        <div className="flex gap-3">
-          <Button variant="secondary" fullWidth onClick={onCancel}>
-            {cancelLabel}
-          </Button>
-          <Button variant={danger ? "danger" : "primary"} fullWidth onClick={onConfirm}>
+    <AlertDialog open={open} onOpenChange={(o) => !o && onCancel()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{message}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogAction
+            onClick={onConfirm}
+            className={cn(danger && buttonVariants({ variant: "destructive" }))}
+          >
             {confirmLabel}
-          </Button>
-        </div>
-      </div>
-    </Modal>
+          </AlertDialogAction>
+          <AlertDialogCancel onClick={onCancel}>{cancelLabel}</AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

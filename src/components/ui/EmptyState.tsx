@@ -21,7 +21,7 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
         )}
       </div>
       {action && (
-        <Button onClick={action.onClick} size="md">
+        <Button onClick={action.onClick}>
           {action.label}
         </Button>
       )}

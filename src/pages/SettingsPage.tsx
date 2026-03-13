@@ -1,4 +1,5 @@
 import { Bell, Moon, Sun, Monitor, Tag, Download } from "lucide-react";
+import { toast } from "sonner";
 import { useUIStore, type Theme, applyTheme } from "../store/uiStore";
 import { useHabitStore } from "../store/habitStore";
 import { TopBar } from "../components/layout/TopBar";
@@ -15,16 +16,16 @@ const THEMES: { value: Theme; label: string; Icon: typeof Sun }[] = [
 ];
 
 export function SettingsPage() {
-  const { theme, setTheme, activeModal, openModal, closeModal, showToast } = useUIStore();
+  const { theme, setTheme, activeModal, openModal, closeModal } = useUIStore();
   const { habits } = useHabitStore();
 
   const handleRequestNotifications = async () => {
     try {
       const { requestPermission } = await import("@tauri-apps/plugin-notification");
       const result = await requestPermission();
-      showToast(result === "granted" ? "Notifications enabled!" : "Permission denied");
+      toast[result === "granted" ? "success" : "error"](result === "granted" ? "Notifications enabled!" : "Permission denied");
     } catch {
-      showToast("Notifications not available");
+      toast.error("Notifications not available");
     }
   };
 
@@ -37,7 +38,7 @@ export function SettingsPage() {
     a.download = `habit-tracker-export-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast("Data exported");
+    toast.success("Data exported");
   };
 
   return (

@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { clsx } from "clsx";
 import { Clock } from "lucide-react";
+import { toast } from "sonner";
 import type { Habit, FrequencyType } from "../../types/habit";
 import { useHabitStore } from "../../store/habitStore";
 import { useUIStore } from "../../store/uiStore";
 import { Modal } from "../ui/Modal";
 import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
+import { Label } from "../ui/label";
+import { Switch } from "../ui/switch";
 import { ColorPicker } from "./ColorPicker";
 import { HabitIconPicker } from "./HabitIcon";
 import { FrequencyPicker } from "./FrequencyPicker";
@@ -21,7 +23,7 @@ const DEFAULT_HABIT: Omit<Habit, "id" | "createdAt" | "sortOrder"> = {
 };
 
 export function HabitFormModal() {
-  const { activeModal, editingHabitId, closeModal, showToast } = useUIStore();
+  const { activeModal, editingHabitId, closeModal } = useUIStore();
   const { habits, addHabit, updateHabit } = useHabitStore();
 
   const isEditing = activeModal === "edit-habit";
@@ -35,7 +37,7 @@ export function HabitFormModal() {
   const [nameError, setNameError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
+  const setField = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -49,7 +51,7 @@ export function HabitFormModal() {
     try {
       if (isEditing && editingHabitId) {
         await updateHabit(editingHabitId, form);
-        showToast("Habit updated");
+        toast.success("Habit updated");
       } else {
         const habit: Habit = {
           ...form,
@@ -58,11 +60,11 @@ export function HabitFormModal() {
           sortOrder: habits.length,
         };
         await addHabit(habit);
-        showToast("Habit created");
+        toast.success("Habit created");
       }
       closeModal();
     } catch {
-      showToast("Something went wrong");
+      toast.error("Something went wrong");
     } finally {
       setSaving(false);
     }
@@ -77,77 +79,70 @@ export function HabitFormModal() {
     >
       <div className="px-5 py-4 space-y-5">
         {/* Name */}
-        <Input
-          label="Name"
-          placeholder="e.g. Morning run"
-          value={form.name}
-          onChange={(e) => set("name", e.target.value)}
-          error={nameError}
-          autoFocus
-        />
+        <div className="space-y-1.5">
+          <Label htmlFor="habit-name">Name</Label>
+          <Input
+            id="habit-name"
+            placeholder="e.g. Morning run"
+            value={form.name}
+            onChange={(e) => setField("name", e.target.value)}
+            autoFocus
+          />
+          {nameError && <p className="text-xs text-destructive">{nameError}</p>}
+        </div>
 
         {/* Description */}
-        <Input
-          label="Description (optional)"
-          placeholder="A short note about this habit"
-          value={form.description ?? ""}
-          onChange={(e) => set("description", e.target.value || undefined)}
-        />
+        <div className="space-y-1.5">
+          <Label htmlFor="habit-desc">Description (optional)</Label>
+          <Input
+            id="habit-desc"
+            placeholder="A short note about this habit"
+            value={form.description ?? ""}
+            onChange={(e) => setField("description", e.target.value || undefined)}
+          />
+        </div>
 
         {/* Icon */}
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Icon</label>
-          <HabitIconPicker value={form.icon} onChange={(icon) => set("icon", icon)} />
+          <Label>Icon</Label>
+          <HabitIconPicker value={form.icon} onChange={(icon) => setField("icon", icon)} />
         </div>
 
         {/* Color */}
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Color</label>
-          <ColorPicker value={form.color} onChange={(color) => set("color", color)} />
+          <Label>Color</Label>
+          <ColorPicker value={form.color} onChange={(color) => setField("color", color)} />
         </div>
 
         {/* Frequency */}
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Frequency</label>
+          <Label>Frequency</Label>
           <FrequencyPicker
             frequencyType={form.frequencyType as FrequencyType}
             frequencyDays={form.frequencyDays ?? []}
-            onTypeChange={(type) => set("frequencyType", type)}
-            onDaysChange={(days) => set("frequencyDays", days)}
+            onTypeChange={(type) => setField("frequencyType", type)}
+            onDaysChange={(days) => setField("frequencyDays", days)}
           />
         </div>
 
         {/* Reminder */}
-        <div className="space-y-2">
+        <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2">
+            <Label htmlFor="reminder-switch" className="flex items-center gap-2 cursor-pointer">
               <Clock size={16} />
               Reminder
-            </label>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={form.reminderEnabled}
-              onClick={() => set("reminderEnabled", !form.reminderEnabled)}
-              className={clsx(
-                "w-12 h-6 rounded-full transition-colors relative",
-                form.reminderEnabled ? "bg-brand-500" : "bg-gray-300 dark:bg-gray-600"
-              )}
-            >
-              <span
-                className={clsx(
-                  "absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform",
-                  form.reminderEnabled ? "translate-x-7" : "translate-x-1"
-                )}
-              />
-            </button>
+            </Label>
+            <Switch
+              id="reminder-switch"
+              checked={form.reminderEnabled}
+              onCheckedChange={(v) => setField("reminderEnabled", v)}
+            />
           </div>
           {form.reminderEnabled && (
-            <input
+            <Input
               type="time"
               value={form.reminderTime ?? "08:00"}
-              onChange={(e) => set("reminderTime", e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              onChange={(e) => setField("reminderTime", e.target.value)}
             />
           )}
         </div>

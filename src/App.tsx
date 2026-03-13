@@ -3,7 +3,7 @@ import { useHabitStore } from "./store/habitStore";
 import { useUIStore, applyTheme } from "./store/uiStore";
 import { useNotifications } from "./hooks/useNotifications";
 import { BottomNav } from "./components/layout/BottomNav";
-import { Toast } from "./components/ui/Toast";
+import { Toaster } from "./components/ui/sonner";
 import { HabitFormModal } from "./components/habit/HabitForm";
 import { TodayPage } from "./pages/TodayPage";
 import { HabitsPage } from "./pages/HabitsPage";
@@ -21,7 +21,7 @@ export default function App() {
   }, [loadAll, theme]);
 
   return (
-    <div className="flex flex-col h-screen max-h-screen overflow-hidden bg-gray-50 dark:bg-gray-950">
+    <div className="flex flex-col h-screen max-h-screen overflow-hidden bg-background">
       <div className="flex-1 overflow-hidden flex flex-col">
         {activePage === "today" && <TodayPage />}
         {activePage === "habits" && <HabitsPage />}
@@ -31,7 +31,7 @@ export default function App() {
 
       <BottomNav />
       <HabitFormModal />
-      <Toast />
+      <Toaster />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { useHabitStore } from "../../store/habitStore";
-import { useUIStore } from "../../store/uiStore";
 import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
 import { HABIT_COLORS } from "../../utils/colorPalette";
@@ -9,7 +9,6 @@ import { clsx } from "clsx";
 
 export function CategoryManager() {
   const { categories, addCategory, deleteCategory } = useHabitStore();
-  const { showToast } = useUIStore();
   const [name, setName] = useState("");
   const [color, setColor] = useState(HABIT_COLORS[0]);
 
@@ -24,18 +23,18 @@ export function CategoryManager() {
         sortOrder: categories.length,
       });
       setName("");
-      showToast("Category added");
+      toast.success("Category added");
     } catch {
-      showToast("Failed to add category");
+      toast.error("Failed to add category");
     }
   };
 
   const handleDelete = async (id: string) => {
     try {
       await deleteCategory(id);
-      showToast("Category deleted");
+      toast.success("Category deleted");
     } catch {
-      showToast("Failed to delete category");
+      toast.error("Failed to delete category");
     }
   };
 
@@ -91,7 +90,7 @@ export function CategoryManager() {
             />
           ))}
         </div>
-        <Button onClick={handleAdd} size="md" fullWidth disabled={!name.trim()}>
+        <Button onClick={handleAdd} fullWidth disabled={!name.trim()}>
           <Plus size={16} />
           Add Category
         </Button>
